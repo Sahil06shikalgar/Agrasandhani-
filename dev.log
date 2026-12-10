@@ -1,0 +1,22 @@
+npm notice run agrasandhani-site@0.1.0 dev
+npm notice run next dev
+⚠ Port 3000 is in use by process 3480, using available port 3002 instead.
+▲ Next.js 16.5.1 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://192.168.0.243:3002
+✓ Ready in 1107ms
+⚠ Warning: Next.js ignored package-lock.json in C:\Users\Admin because it is outside the current Git repository (C:\Users\Admin\Downloads\Agrasandhni-2).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 81ms
+⨯ Another next dev server is already running.
+
+- Local:  [?25h
+ttp://localhost:3001
+- PID:          25356
+- Dir:          C:\Users\Admin\Downloads\Agrasandhni-2
+- Log:          .next\dev\logs\next-development.log
+
+You can access the existing server at http://localhost:3001,
+or run taskkill /PID 25356 /F to stop it and start a new one.
+[?25h
