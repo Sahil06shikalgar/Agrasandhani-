@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { SignupForm } from "@/components/site/SignupForm";
 
 export const metadata: Metadata = {
-  title: "Get started",
-  description: "Create your Agrasandhani workspace. Choose your profession and set up an individual or team workspace.",
+  title: "Early access",
+  description: "Join the Agrasandhani early access list or explore the sample workspace without signing up.",
 };
 
 export default async function SignupPage({
@@ -20,10 +20,10 @@ export default async function SignupPage({
             <Suspense fallback={<p className="eyebrow mb-5">Get started</p>}>
               <SignupIntro searchParams={searchParams} />
             </Suspense>
-            <div className="space-y-5 text-sm text-[#d4d4d8]">
-              <div className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#8b7cf6] shrink-0" />Free to start for individuals.</div>
-              <div className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#8b7cf6] shrink-0" />Built for lawyers, students, doctors, writers and researchers.</div>
-              <div className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#8b7cf6] shrink-0" />Your work stays organised, connected and private by design.</div>
+            <div className="space-y-4 text-sm text-[#d4d4d8]">
+              <div className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />Early access is free for individuals during development.</div>
+              <div className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />Built first for Indian legal professionals, and adaptable for students, doctors, writers and researchers.</div>
+              <div className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />Want to try right now? Open the Notepad with zero sign-in.</div>
             </div>
             <div className="mt-10 p-5 border border-white/10 rounded-[12px] bg-[#111114]">
               <p className="text-sm font-medium mb-2">For Indian legal professionals</p>
@@ -46,14 +46,14 @@ async function SignupIntro({ searchParams }: { searchParams: Promise<{ professio
   const mode = params.mode === "signin" ? "signin" : "signup";
   return (
     <>
-      <p className="eyebrow mb-5">{mode === "signin" ? "Welcome back" : "Get started"}</p>
+      <p className="eyebrow mb-5">{mode === "signin" ? "Early access" : "Early access"}</p>
       <h1 className="display text-4xl md:text-5xl leading-[1.05] tracking-[-0.03em] mb-5">
-        {mode === "signin" ? "Return to your workspace." : "A workspace shaped around your work."}
+        {mode === "signin" ? "Account sign-in is not live yet." : "Join the early access list."}
       </h1>
       <p className="text-[17px] leading-8 text-muted mb-8">
         {mode === "signin"
-          ? "Sign-in is shown as a demo on this prototype. In the live product, you’ll be able to access your notebooks, matters and documents securely."
-          : "Choose your profession and workspace type. We’ll tailor the first steps so you can begin with clarity."}
+          ? "Agrasandhani is currently in development. You can try the Open Notepad or sample workspace immediately without an account."
+          : "Enter your name and email below to preview your setup, or jump straight into the sample workspace."}
       </p>
     </>
   );

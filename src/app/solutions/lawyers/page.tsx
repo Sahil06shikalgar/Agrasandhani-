@@ -11,15 +11,15 @@ export const metadata: Metadata = {
 };
 
 const modules = [
-  { icon: FileText, name: "Document workspace", status: "Planned" as const, use: "Read petitions, orders and annexures in one place.", demo: "Tabbed reading with notes beside the record." },
-  { icon: Scale, name: "Case management", status: "Planned" as const, use: "Track matters, next steps and responsibilities.", demo: "A chamber dashboard with active matters and filters." },
-  { icon: Calendar, name: "Court tracking", status: "Planned" as const, use: "Follow hearing dates and upcoming work.", demo: "A schedule view with clear source/coverage labels." },
-  { icon: Search, name: "Legal research", status: "Planned" as const, use: "Keep research close to the issue it supports.", demo: "Workspace search across notes, documents and linked references." },
-  { icon: FolderOpen, name: "Evidence management", status: "Planned" as const, use: "Organise annexures and exhibits by matter.", demo: "An evidence register with source references." },
-  { icon: GitBranch, name: "Argument builder", status: "Planned" as const, use: "Turn facts and record references into a structured argument.", demo: "Issue → facts → record → relief outline." },
-  { icon: Clock, name: "Case chronology", status: "Planned" as const, use: "Build a timeline of events you can verify.", demo: "A dated sequence linked to source documents." },
-  { icon: ListChecks, name: "Cross-examination", status: "Planned" as const, use: "Prepare questions with purpose and record references.", demo: "Question sheets tied to exhibits and contradictions." },
-  { icon: PenLine, name: "Legal drafting studio", status: "Planned" as const, use: "Draft submissions with the matter record nearby.", demo: "An editor beside documents, notes and chronology." },
+  { icon: FileText, name: "Document workspace", status: "Planned" as const, use: "Read petitions, orders and annexures in one place.", demo: "Tabbed reading with notes beside the record.", href: "/pdf-workspace" },
+  { icon: Scale, name: "Case management", status: "Planned" as const, use: "Track matters, next steps and responsibilities.", demo: "A chamber dashboard with active matters and filters.", href: "/case-management" },
+  { icon: Calendar, name: "Court tracking", status: "Planned" as const, use: "Follow hearing dates and upcoming work.", demo: "A schedule view with clear source/coverage labels.", href: "/court-tracking" },
+  { icon: Search, name: "Legal research", status: "Planned" as const, use: "Keep research close to the issue it supports.", demo: "Workspace search across notes, documents and linked references.", href: "/legal-research" },
+  { icon: FolderOpen, name: "Evidence management", status: "Planned" as const, use: "Organise annexures and exhibits by matter.", demo: "An evidence register with source references.", href: "/evidence" },
+  { icon: GitBranch, name: "Argument builder", status: "Planned" as const, use: "Turn facts and record references into a structured argument.", demo: "Issue → facts → record → relief outline.", href: "/arguments" },
+  { icon: Clock, name: "Case chronology", status: "Planned" as const, use: "Build a timeline of events you can verify.", demo: "A dated sequence linked to source documents.", href: "/case-management" },
+  { icon: ListChecks, name: "Cross-examination", status: "Planned" as const, use: "Prepare questions with purpose and record references.", demo: "Question sheets tied to exhibits and contradictions.", href: "/cross-examination" },
+  { icon: PenLine, name: "Legal drafting studio", status: "Planned" as const, use: "Draft submissions with the matter record nearby.", demo: "An editor beside documents, notes and chronology.", href: "/arguments" },
 ];
 
 const workflow = [
@@ -38,8 +38,8 @@ export default function LawyersPage() {
         <div className="container-shell">
           <div className="max-w-4xl">
             <p className="eyebrow mb-5">Agrasandhani Legal · for Indian legal professionals</p>
-            <h1 className="display text-5xl md:text-7xl leading-[0.98] tracking-[-0.035em] text-[#f5f5f7] mb-7 text-balance">
-              Your entire legal chamber. <span className="italic text-[#c4b8ff]">Digitally connected.</span>
+            <h1 className="display text-4xl sm:text-5xl md:text-7xl leading-[0.98] tracking-[-0.035em] text-[#f5f5f7] mb-7 text-balance">
+              Your entire legal chamber. <span className="italic text-accent">Digitally connected.</span>
             </h1>
             <p className="text-lg md:text-[20px] leading-8 text-[#a1a1aa] max-w-2xl mb-10">
               Manage matters, read records, track hearings and build arguments in a workspace designed for Indian legal work. From the first document to the final argument.
@@ -85,7 +85,7 @@ export default function LawyersPage() {
                 <div className="paper-card rounded-[12px] p-6 h-full">
                   <div className="flex items-center justify-between mb-5">
                     <div className="w-10 h-10 rounded-[12px] border border-white/10 bg-[#111114] flex items-center justify-center text-[#a1a1aa]"><s.icon size={18} /></div>
-                    <span className="text-xs font-mono text-[#a89bf7]">0{i + 1}</span>
+                    <span className="text-xs font-mono text-accent">0{i + 1}</span>
                   </div>
                   <h3 className="font-semibold mb-2">{s.title}</h3>
                   <p className="text-sm leading-7 text-muted">{s.desc}</p>
@@ -106,15 +106,15 @@ export default function LawyersPage() {
           />
           <div className="mt-14 grid md:grid-cols-2 xl:grid-cols-3 gap-5">
             {modules.map((m) => (
-              <div key={m.name} className="paper-card rounded-[12px] p-6 flex flex-col">
+              <Link key={m.name} href={m.href} className="paper-card rounded-[12px] p-6 flex flex-col hover:border-line-strong hover:-translate-y-0.5 transition-all group">
                 <div className="flex items-start justify-between gap-3 mb-5">
-                  <div className="w-10 h-10 rounded-[12px] border border-white/10 bg-[#111114] flex items-center justify-center text-[#a1a1aa]"><m.icon size={18} /></div>
+                  <div className="w-10 h-10 rounded-[12px] border border-white/10 bg-[#111114] flex items-center justify-center text-[#a1a1aa] group-hover:text-accent group-hover:border-accent/40 transition-colors"><m.icon size={18} /></div>
                   <StatusPill status={m.status} />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">{m.name}</h3>
+                <h3 className="font-semibold text-lg mb-2 group-hover:text-accent transition-colors">{m.name}</h3>
                 <p className="text-sm leading-7 text-[#d4d4d8] mb-4">{m.use}</p>
                 <p className="text-sm leading-7 text-muted mt-auto pt-4 border-t border-white/10"><span className="font-medium text-[#a1a1aa]">In the product: </span>{m.demo}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function LawyersPage() {
             <div className="paper-card rounded-[12px] p-6">
               <p className="eyebrow mb-4">How it helps</p>
               <ul className="space-y-3 text-sm leading-7 text-[#d4d4d8]">
-                {["Find notes and passages inside a matter.", "Keep a research trail linked to an argument.", "Use AI summaries only with source visibility and review.", "External databases and citation tools marked as confirmed or planned."].map(x => <li key={x} className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#8b7cf6] shrink-0" />{x}</li>)}
+                {["Find notes and passages inside a matter.", "Keep a research trail linked to an argument.", "Use AI summaries only with source visibility and review.", "External databases and citation tools marked as confirmed or planned."].map(x => <li key={x} className="flex gap-3"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />{x}</li>)}
               </ul>
             </div>
           </div>
@@ -146,7 +146,7 @@ export default function LawyersPage() {
             <div className="paper-card rounded-[12px] p-6">
               <div className="space-y-3">
                 {["Evidence register with annexure references.", "Chronology built from documents and notes.", "Links from event to source to argument.", "Review before relying on any generated timeline."].map(x => (
-                  <div key={x} className="flex gap-3 text-sm leading-7 text-[#d4d4d8]"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#8b7cf6] shrink-0" />{x}</div>
+                  <div key={x} className="flex gap-3 text-sm leading-7 text-[#d4d4d8]"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />{x}</div>
                 ))}
               </div>
             </div>

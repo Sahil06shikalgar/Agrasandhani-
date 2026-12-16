@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, FileText, Link2, Calendar, Shield, MessageSquare, CheckCircle2, Clock, MapPin, BookOpen, Scale, Gavel, FileSearch, ChevronDown, Play, Pause, FileDown, Printer } from "lucide-react";
+import { ArrowRight, FileText, Link2, Calendar, Shield, MessageSquare, CheckCircle2, Clock, MapPin, BookOpen, Scale, ChevronDown, Play, Pause, FileDown, Printer, Plus, X } from "lucide-react";
 
 const heroDocs = [
   {
@@ -385,22 +385,30 @@ export function PaperDemo() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted mb-3">Paper tone</p>
             <div className="flex items-center gap-1 p-1 rounded-[10px] border border-line bg-bg w-full" role="tablist" aria-label="Paper tone">
-              {(Object.keys(tones) as Array<keyof typeof tones>).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={tone === k}
-                  onClick={() => setTone(k)}
-                  className={`flex-1 whitespace-nowrap px-2.5 py-2 text-xs sm:text-[13px] rounded-[8px] font-medium transition-all text-center ${
-                    tone === k
-                      ? "bg-accent text-bg shadow-sm font-semibold"
-                      : "text-muted hover:text-fg"
-                  }`}
-                >
-                  {tones[k].label}
-                </button>
-              ))}
+              {(Object.keys(tones) as Array<keyof typeof tones>).map((k) => {
+                const isActive = tone === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setTone(k)}
+                    className={`relative flex-1 whitespace-nowrap px-2.5 py-2 text-xs sm:text-[13px] rounded-[8px] font-medium transition-colors text-center ${
+                      isActive ? "text-bg font-semibold" : "text-muted hover:text-fg"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="paper-tone-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-[8px] bg-accent shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{tones[k].label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
           <div>
@@ -954,93 +962,307 @@ export function AiDemo() {
   );
 }
 
+type MatterStatus = "Hearings" | "Drafting" | "Waiting";
+
+interface MatterItem {
+  id: string;
+  name: string;
+  court: string;
+  next: string;
+  status: MatterStatus;
+  note: string;
+}
+
+interface FocusTask {
+  id: string;
+  text: string;
+  time: string;
+  done: boolean;
+}
+
+const initialMatters: MatterItem[] = [
+  { id: "m1", name: "Sharma v. State (Sample)", court: "Sample High Court", next: "Hearing · 14 May", status: "Hearings", note: "Reply filed" },
+  { id: "m2", name: "Mehta Property Dispute (Sample)", court: "Sample District Court", next: "Draft due · 16 May", status: "Drafting", note: "Written statement" },
+  { id: "m3", name: "Khan & Co. Advisory (Sample)", court: "Client meeting", next: "Review · 18 May", status: "Waiting", note: "Documents awaited" },
+  { id: "m4", name: "Verma Criminal Revision (Sample)", court: "Sample Sessions Court", next: "Hearing · 21 May", status: "Hearings", note: "Arguments prep" },
+];
+
+const initialTasks: FocusTask[] = [
+  { id: "t1", text: "Prepare hearing note for Sharma v. State (Sample)", time: "Morning", done: false },
+  { id: "t2", text: "Check annexure references in Mehta draft", time: "Midday", done: false },
+  { id: "t3", text: "Call client for missing documents", time: "Afternoon", done: false },
+];
+
 export function LegalDashboardDemo() {
-  const [filter, setFilter] = useState<"All" | "Hearings" | "Drafting" | "Waiting">("All");
-  const matters = [
-    { name: "Sharma v. State (Sample)", court: "Sample High Court", next: "Hearing · 14 May", status: "Hearings" as const, note: "Reply filed" },
-    { name: "Mehta Property Dispute (Sample)", court: "Sample District Court", next: "Draft due · 16 May", status: "Drafting" as const, note: "Written statement" },
-    { name: "Khan & Co. Advisory (Sample)", court: "Client meeting", next: "Review · 18 May", status: "Waiting" as const, note: "Documents awaited" },
-    { name: "Verma Criminal Revision (Sample)", court: "Sample Sessions Court", next: "Hearing · 21 May", status: "Hearings" as const, note: "Arguments prep" },
-  ];
+  const [filter, setFilter] = useState<"All" | MatterStatus>("All");
+  const [matters, setMatters] = useState<MatterItem[]>(initialMatters);
+  const [tasks, setTasks] = useState<FocusTask[]>(initialTasks);
+  const [showAddMatter, setShowAddMatter] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newCourt, setNewCourt] = useState("");
+  const [newNext, setNewNext] = useState("");
+  const [newStatus, setNewStatus] = useState<MatterStatus>("Hearings");
+  const [newTaskText, setNewTaskText] = useState("");
+
   const filtered = matters.filter((m) => filter === "All" || m.status === filter);
   const filters = ["All", "Hearings", "Drafting", "Waiting"] as const;
+
+  const activeCount = matters.length;
+  const hearingsCount = matters.filter((m) => m.status === "Hearings").length;
+  const draftingCount = matters.filter((m) => m.status === "Drafting").length;
+
+  const handleAddMatter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) return;
+    const item: MatterItem = {
+      id: `m-${Date.now()}`,
+      name: newName.trim(),
+      court: newCourt.trim() || "Sample Court",
+      next: newNext.trim() || "Upcoming",
+      status: newStatus,
+      note: newStatus === "Hearings" ? "Hearing scheduled" : newStatus === "Drafting" ? "In progress" : "Awaiting update",
+    };
+    setMatters((prev) => [item, ...prev]);
+    setNewName("");
+    setNewCourt("");
+    setNewNext("");
+    setShowAddMatter(false);
+    setFilter("All");
+  };
+
+  const cycleMatterStatus = (id: string) => {
+    const order: MatterStatus[] = ["Hearings", "Drafting", "Waiting"];
+    setMatters((prev) =>
+      prev.map((m) => {
+        if (m.id !== id) return m;
+        const nextStatus = order[(order.indexOf(m.status) + 1) % order.length];
+        return {
+          ...m,
+          status: nextStatus,
+          note: nextStatus === "Hearings" ? "Ready for hearing" : nextStatus === "Drafting" ? "Drafting active" : "Documents awaited",
+        };
+      })
+    );
+  };
+
+  const removeMatter = (id: string) => {
+    setMatters((prev) => prev.filter((m) => m.id !== id));
+  };
+
+  const toggleTask = (id: string) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  };
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTaskText.trim()) return;
+    setTasks((prev) => [...prev, { id: `t-${Date.now()}`, text: newTaskText.trim(), time: "Today", done: false }]);
+    setNewTaskText("");
+  };
+
   return (
-    <div className="paper-card rounded-[12px] overflow-hidden">
-      <div className="bg-[#141418] border-b border-white/10 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="paper-card rounded-[14px] overflow-hidden">
+      <div className="bg-bg-elev border-b border-line px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <h3 className="font-semibold text-[16px]">Chamber dashboard</h3>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#a1a1aa] border border-white/10">Sample data</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="font-semibold text-[16px] text-fg">Chamber dashboard</h3>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-bg-soft text-muted border border-line">Admin demo</span>
           </div>
-          <p className="text-sm text-muted mt-1">A view of matters, hearings and work in progress.</p>
+          <p className="text-sm text-muted mt-1">Manage active matters, hearings, tasks and chamber workload.</p>
         </div>
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] border border-white/10 bg-[#111114] self-start md:self-auto" role="tablist" aria-label="Filter matters">
-          {filters.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={filter === f}
-              onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[7px] transition-all ${filter === f ? "bg-[#8b7cf6] text-white shadow-sm" : "text-[#a1a1aa] hover:text-[#f5f5f7]"}`}
-            >
-              {f}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] border border-line bg-bg" role="tablist" aria-label="Filter matters">
+            {filters.map((f) => {
+              const isActive = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setFilter(f)}
+                  className={`relative px-3 py-1.5 text-xs font-medium rounded-[7px] transition-colors ${
+                    isActive ? "text-bg font-semibold" : "text-muted hover:text-fg"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="chamber-filter-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-[7px] bg-accent shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{f}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAddMatter((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] bg-accent text-bg text-xs font-semibold hover:opacity-90 transition-opacity"
+          >
+            <Plus size={14} /> Add matter
+          </button>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showAddMatter && (
+          <motion.form
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            onSubmit={handleAddMatter}
+            className="overflow-hidden border-b border-line bg-bg px-5 py-4"
+          >
+            <div className="grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto_auto] gap-3 items-center">
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Matter title (e.g. Rao v. Union)"
+                className="px-3.5 py-2 text-sm rounded-[9px] border border-line bg-bg-elev focus:border-accent outline-none"
+                required
+              />
+              <input
+                type="text"
+                value={newCourt}
+                onChange={(e) => setNewCourt(e.target.value)}
+                placeholder="Court / Forum"
+                className="px-3.5 py-2 text-sm rounded-[9px] border border-line bg-bg-elev focus:border-accent outline-none"
+              />
+              <input
+                type="text"
+                value={newNext}
+                onChange={(e) => setNewNext(e.target.value)}
+                placeholder="Next step (e.g. Hearing · 25 May)"
+                className="px-3.5 py-2 text-sm rounded-[9px] border border-line bg-bg-elev focus:border-accent outline-none"
+              />
+              <select
+                value={newStatus}
+                onChange={(e) => setNewStatus(e.target.value as MatterStatus)}
+                aria-label="Matter category"
+                className="px-3 py-2 text-sm rounded-[9px] border border-line bg-bg-elev focus:border-accent outline-none"
+              >
+                <option value="Hearings">Hearings</option>
+                <option value="Drafting">Drafting</option>
+                <option value="Waiting">Waiting</option>
+              </select>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-[9px] bg-accent text-bg text-xs font-semibold hover:opacity-90 transition-opacity"
+              >
+                Save
+              </button>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
       <div className="grid lg:grid-cols-[1.6fr_1fr]">
-        <div className="p-5 md:p-6 bg-[#141418]">
+        <div className="p-5 md:p-6 bg-bg-elev">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             {[
-              { label: "Active matters", value: "12", icon: Scale },
-              { label: "This week", value: "4", icon: Calendar },
-              { label: "Drafts due", value: "3", icon: FileText },
+              { label: "Active matters", value: String(activeCount), icon: Scale },
+              { label: "Hearings", value: String(hearingsCount), icon: Calendar },
+              { label: "Drafts due", value: String(draftingCount), icon: FileText },
             ].map((s) => (
-              <div key={s.label} className="border border-white/10 rounded-[12px] p-4 bg-[#111114]">
+              <div key={s.label} className="border border-line rounded-[12px] p-4 bg-bg">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-muted">{s.label}</span>
-                  <s.icon size={14} className="text-[#71717a]" />
+                  <s.icon size={14} className="text-accent" />
                 </div>
-                <p className="display text-3xl">{s.value}</p>
+                <p className="display text-3xl text-fg">{s.value}</p>
               </div>
             ))}
           </div>
           <div className="space-y-2">
-            <div className="hidden md:grid grid-cols-[1.4fr_1fr_1fr] gap-4 px-3 py-2 text-[11px] tracking-[0.08em] uppercase text-[#71717a]">
-              <span>Matter</span><span>Next step</span><span>Status</span>
+            <div className="hidden md:grid grid-cols-[1.4fr_1fr_1fr] gap-4 px-3 py-2 text-[11px] tracking-[0.08em] uppercase text-muted">
+              <span>Matter</span><span>Next step</span><span>Status (click to cycle)</span>
             </div>
-            {filtered.map((m) => (
-              <div key={m.name} className="grid md:grid-cols-[1.4fr_1fr_1fr] gap-2 md:gap-4 px-3 py-4 border border-white/10 rounded-[12px] bg-[#18181d]">
-                <div>
-                  <p className="text-sm font-medium text-[#f5f5f7]">{m.name}</p>
-                  <p className="text-xs text-muted mt-1 flex items-center gap-1"><MapPin size={11} />{m.court}</p>
-                </div>
-                <div className="text-sm text-[#d4d4d8] flex items-center gap-2"><Clock size={13} className="text-[#71717a] shrink-0" />{m.next}</div>
-                <div className="flex items-center"><span className="text-xs px-2 py-1 rounded-[8px] bg-[#1a1a20] border border-white/10 text-[#a1a1aa]">{m.note}</span></div>
+            {filtered.length === 0 ? (
+              <div className="p-6 text-center rounded-[12px] border border-line bg-bg text-sm text-muted">
+                No matters in this filter. Click &ldquo;Add matter&rdquo; above to create one.
               </div>
-            ))}
+            ) : (
+              filtered.map((m) => (
+                <div key={m.id} className="grid md:grid-cols-[1.4fr_1fr_1fr] gap-2 md:gap-4 px-3.5 py-4 border border-line rounded-[12px] bg-bg group">
+                  <div>
+                    <p className="text-sm font-medium text-fg">{m.name}</p>
+                    <p className="text-xs text-muted mt-1 flex items-center gap-1"><MapPin size={11} />{m.court}</p>
+                  </div>
+                  <div className="text-sm text-muted flex items-center gap-2"><Clock size={13} className="shrink-0" />{m.next}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => cycleMatterStatus(m.id)}
+                      title="Click to cycle matter status"
+                      className="text-xs px-2.5 py-1 rounded-[8px] bg-bg-soft border border-line text-fg hover:border-accent/60 transition-colors"
+                    >
+                      {m.note}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeMatter(m.id)}
+                      aria-label={`Remove ${m.name}`}
+                      className="opacity-60 hover:opacity-100 text-muted hover:text-rose-500 p-1 rounded transition-colors"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
-        <div className="border-t lg:border-t-0 lg:border-l border-white/10 bg-[#111114] p-6">
-          <p className="eyebrow mb-4">Today&apos;s focus</p>
-          <ul className="space-y-4">
-            {[
-              { icon: Gavel, text: "Prepare hearing note for Sharma v. State (Sample)", time: "Morning" },
-              { icon: FileSearch, text: "Check annexure references in Mehta draft", time: "Midday" },
-              { icon: CheckCircle2, text: "Call client for missing documents", time: "Afternoon" },
-            ].map((t) => (
-              <li key={t.text} className="flex gap-3">
-                <div className="w-8 h-8 rounded-[12px] border border-white/10 bg-[#18181d] flex items-center justify-center shrink-0"><t.icon size={14} className="text-[#a1a1aa]" /></div>
-                <div>
-                  <p className="text-sm leading-6 text-[#e4e4e7]">{t.text}</p>
-                  <p className="text-xs text-muted mt-0.5">{t.time}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 p-4 rounded-[12px] border border-white/10 bg-[#141418]">
+        <div className="border-t lg:border-t-0 lg:border-l border-line bg-bg p-6 flex flex-col justify-between gap-6">
+          <div>
+            <p className="eyebrow mb-4">Today&apos;s focus</p>
+            <ul className="space-y-3">
+              {tasks.map((t) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => toggleTask(t.id)}
+                    className="w-full text-left flex gap-3 p-2 -mx-2 rounded-[10px] hover:bg-bg-elev transition-colors group"
+                  >
+                    <div
+                      className={`w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                        t.done
+                          ? "border-accent bg-accent text-bg"
+                          : "border-line bg-bg-soft text-muted group-hover:border-accent/50"
+                      }`}
+                    >
+                      <CheckCircle2 size={14} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`text-sm leading-6 ${t.done ? "line-through text-muted" : "text-fg"}`}>{t.text}</p>
+                      <p className="text-xs text-muted mt-0.5">{t.time}</p>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <form onSubmit={handleAddTask} className="mt-4 flex gap-2">
+              <input
+                type="text"
+                value={newTaskText}
+                onChange={(e) => setNewTaskText(e.target.value)}
+                placeholder="Add focus task..."
+                className="flex-1 px-3 py-1.5 text-xs rounded-[8px] border border-line bg-bg-elev focus:border-accent outline-none"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 rounded-[8px] border border-line bg-bg-elev text-xs font-medium text-fg hover:border-accent/60 transition-colors"
+              >
+                Add
+              </button>
+            </form>
+          </div>
+          <div className="p-4 rounded-[12px] border border-line bg-bg-elev">
             <div className="flex items-start gap-2">
-              <Shield size={15} className="mt-0.5 text-[#a1a1aa] shrink-0" />
+              <Shield size={15} className="mt-0.5 text-muted shrink-0" />
               <p className="text-xs leading-6 text-muted">Dashboard figures and matters are demonstration data, not live court information.</p>
             </div>
           </div>
@@ -1110,14 +1332,252 @@ export function Faq() {
         const isOpen = open === i;
         return (
           <div key={item.q} className="border-b border-white/10">
-            <button className="w-full flex items-start justify-between gap-6 py-5 text-left" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen}>
-              <span className="text-[17px] font-medium text-[#f5f5f7] pr-4">{item.q}</span>
-              <ChevronDown size={18} className={`mt-1 shrink-0 text-[#a1a1aa] transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            <button
+              type="button"
+              className="w-full flex items-start justify-between gap-6 py-5 text-left group"
+              onClick={() => setOpen(isOpen ? -1 : i)}
+              aria-expanded={isOpen}
+            >
+              <span className="text-[17px] font-medium text-[#f5f5f7] group-hover:text-accent transition-colors pr-4">{item.q}</span>
+              <ChevronDown size={18} className={`mt-1 shrink-0 text-[#a1a1aa] transition-transform duration-200 ${isOpen ? "rotate-180 text-accent" : ""}`} />
             </button>
-            {isOpen && <div className="pb-6 pr-10 text-[15px] leading-7 text-muted">{item.a}</div>}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="pb-6 pr-10 text-[15px] leading-7 text-muted">{item.a}</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}
+    </div>
+  );
+}
+
+const dualWorkspaceTools = {
+  universal: {
+    label: "Universal Workspace",
+    badge: "Students · Doctors · Writers · Researchers",
+    headline: "Read, write, and connect ideas across every project.",
+    summary:
+      "Every document, highlight, and handwritten-style note stays linked in one calm workspace — so nothing gets buried in folders.",
+    tools: [
+      {
+        name: "Notebooks",
+        href: "/notebooks",
+        input: "Lecture notes, reading thoughts, drafts",
+        action: "Write on Ivory, Warm, or Lined paper and export to Doc / PDF",
+        output: "Clean structured notes linked to sources",
+      },
+      {
+        name: "PDF Workspace",
+        href: "/pdf-workspace",
+        input: "Research papers, books, reference PDFs",
+        action: "Read side-by-side with margin highlights and instant citations",
+        output: "Annotated documents with traceable passages",
+      },
+      {
+        name: "Knowledge Graph",
+        href: "/knowledge-graph",
+        input: "Notes, passages, concepts, tags",
+        action: "Auto-map relationships across topics and projects",
+        output: "Interactive visual trail you can explore anytime",
+      },
+      {
+        name: "AI Assistant",
+        href: "/ai",
+        input: "Your saved notes and PDF library",
+        action: "Ask questions and get answers grounded in your own files",
+        output: "Source-linked summaries ready for review",
+      },
+    ],
+  },
+  legal: {
+    label: "Indian Legal Workspace",
+    badge: "Advocates · Chambers · Litigation Teams",
+    headline: "Move from scattered case files to courtroom-ready arguments.",
+    summary:
+      "Purpose-built around Indian legal practice: matters, annexures, hearings, research, chronology, and written submissions in one chain.",
+    tools: [
+      {
+        name: "Evidence Register",
+        href: "/evidence",
+        input: "Petitions, orders, annexures, affidavits",
+        action: "Index exhibits (A-1, A-2...) with page numbers & chamber notes",
+        output: "Review-ready exhibit register tied to issues",
+      },
+      {
+        name: "Legal Research",
+        href: "/legal-research",
+        input: "Matter records, statutory notes, case issues",
+        action: "Search across files & link findings straight to arguments",
+        output: "Verifiable research trail beside your draft",
+      },
+      {
+        name: "Chamber Dashboard",
+        href: "/case-management",
+        input: "Active matters, hearing dates, draft deadlines",
+        action: "Filter by Hearings, Drafting, or Waiting and track daily focus",
+        output: "Clear daily chamber view without missed dates",
+      },
+      {
+        name: "Argument & Cross-Exam",
+        href: "/arguments",
+        input: "Verified chronology & exhibits",
+        action: "Chain Issue → Fact → Record → Relief & witness questions",
+        output: "Structured outline ready for oral or written submissions",
+      },
+    ],
+  },
+} as const;
+
+export function WorkspaceToolsShowcase() {
+  const [mode, setMode] = useState<"universal" | "legal">("universal");
+  const current = dualWorkspaceTools[mode];
+
+  return (
+    <div className="paper-card rounded-[16px] overflow-hidden">
+      <div className="bg-bg border-b border-line px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{current.badge}</p>
+          <h3 className="display text-xl sm:text-2xl text-fg mt-1">{current.headline}</h3>
+        </div>
+        <div className="inline-flex items-center gap-1 p-1 rounded-[11px] border border-line bg-bg-elev self-start md:self-auto shrink-0" role="tablist" aria-label="Choose workspace mode">
+          {(["universal", "legal"] as const).map((key) => {
+            const isActive = mode === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setMode(key)}
+                className={`relative px-4 py-2 text-xs sm:text-sm font-medium rounded-[8px] transition-colors whitespace-nowrap ${
+                  isActive ? "text-bg font-semibold" : "text-muted hover:text-fg"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="dual-workspace-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-[8px] bg-accent shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">{dualWorkspaceTools[key].label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="p-5 sm:p-7 bg-bg-elev">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={mode}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <p className="text-sm sm:text-base text-muted leading-7 max-w-3xl mb-6">{current.summary}</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {current.tools.map((tool, i) => (
+                <Link
+                  key={tool.href}
+                  href={tool.href}
+                  className="p-5 rounded-[12px] border border-line bg-bg hover:border-accent/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4 group"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[11px] font-mono text-accent">0{i + 1}</span>
+                      <ArrowRight size={14} className="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                    </div>
+                    <h4 className="font-semibold text-base text-fg group-hover:text-accent transition-colors mb-3">{tool.name}</h4>
+                    <div className="space-y-2.5 text-xs leading-5">
+                      <div>
+                        <span className="text-muted uppercase tracking-wider text-[10px] font-semibold block">Input</span>
+                        <span className="text-fg/90">{tool.input}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted uppercase tracking-wider text-[10px] font-semibold block">How it works</span>
+                        <span className="text-muted">{tool.action}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="pt-3 border-t border-line">
+                    <span className="text-muted uppercase tracking-wider text-[10px] font-semibold block mb-0.5">Outcome</span>
+                    <span className="text-xs font-medium text-accent">{tool.output}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export function UnifiedPlayground() {
+  const [tab, setTab] = useState<"notebook" | "graph" | "chamber">("notebook");
+  const tabs = [
+    { id: "notebook" as const, label: "1. Write & Export", hint: "3D paper & PDF/Doc save" },
+    { id: "graph" as const, label: "2. Connect Ideas", hint: "Interactive knowledge graph" },
+    { id: "chamber" as const, label: "3. Manage Matters", hint: "Chamber admin dashboard" },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-[14px] border border-line bg-bg-elev w-fit max-w-full" role="tablist" aria-label="Interactive workspace demos">
+        {tabs.map((t) => {
+          const isActive = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setTab(t.id)}
+              className={`relative px-4 py-2.5 rounded-[10px] text-left transition-colors ${
+                isActive ? "text-bg" : "text-muted hover:text-fg"
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="playground-tab-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-[10px] bg-accent shadow-sm"
+                />
+              )}
+              <span className="relative z-10 block text-xs sm:text-sm font-semibold">{t.label}</span>
+              <span className={`relative z-10 hidden sm:block text-[11px] ${isActive ? "text-bg/80" : "text-muted"}`}>
+                {t.hint}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {tab === "notebook" && <PaperDemo />}
+          {tab === "graph" && <KnowledgeGraphDemo />}
+          {tab === "chamber" && <LegalDashboardDemo />}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

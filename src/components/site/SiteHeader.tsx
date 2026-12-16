@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronDown, Menu, X, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { ChevronDown, Menu, X, ArrowRight, LayoutGrid, BookOpen, FileText, Network, Sparkles, FolderOpen, Search, Scale, GitBranch, ListChecks } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ThemeToggle } from "@/components/site/ThemeProvider";
 
@@ -30,16 +31,61 @@ const navResources = [
 
 type MenuKey = "product" | "solutions" | "resources";
 
+const toolsPopupWorkspaces = {
+  universal: {
+    eyebrow: "Universal Workspace",
+    title: "For everyday thinking & research",
+    items: [
+      { icon: BookOpen, label: "Notebooks", href: "/notebooks", how: "Write on Ivory, Warm, or Lined paper and export to Doc or PDF." },
+      { icon: FileText, label: "PDF workspace", href: "/pdf-workspace", how: "Read documents side-by-side with highlights and margin notes." },
+      { icon: Network, label: "Knowledge graph", href: "/knowledge-graph", how: "Connect ideas, sources, and facts visually by meaning." },
+      { icon: Sparkles, label: "AI assistant", href: "/ai", how: "Ask questions across your workspace with source citations." },
+    ],
+  },
+  legal: {
+    eyebrow: "Indian Legal Workspace",
+    title: "For matters, hearings & arguments",
+    items: [
+      { icon: FolderOpen, label: "Evidence register", href: "/evidence", how: "Index annexures, orders, and affidavits linked to issues." },
+      { icon: Search, label: "Legal research", href: "/legal-research", how: "Search matter records, notes, and statutes in one trail." },
+      { icon: Scale, label: "Case management", href: "/case-management", how: "Track hearings, drafts, and chamber focus from one view." },
+      { icon: GitBranch, label: "Argument builder", href: "/arguments", how: "Turn chronology and exhibits into structured submissions." },
+      { icon: ListChecks, label: "Cross-examination", href: "/cross-examination", how: "Prepare witness questions tied directly to record pages." },
+    ],
+  },
+};
+
 export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileSection, setMobileSection] = useState<MenuKey | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => setMounted(true));
+  }, []);
+
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setToolsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [toolsOpen]);
 
   const toggle = (menu: MenuKey) => setOpenMenu((p) => (p === menu ? null : menu));
   const closeAll = () => {
     setOpenMenu(null);
     setMobileOpen(false);
     setMobileSection(null);
+    setToolsOpen(false);
   };
 
   const menuItems: Record<MenuKey, { label: string; href: string; desc: string }[]> = {
@@ -66,21 +112,8 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#09090b]/85 backdrop-blur-md border-b border-white/10" onMouseLeave={() => setOpenMenu(null)}>
-      <div className="border-b border-white/10 bg-[#0c0c10] text-[#a1a1aa]">
-        <div className="container-shell min-h-[38px] py-2 flex items-center justify-between gap-4 text-[13px]">
-          <p className="leading-snug">
-            <span className="text-[#c4b8ff] font-medium">Agrasandhani Legal</span>
-            <span className="mx-2 opacity-40">&mdash;</span>
-            <span>An Indian legal workspace, in development.</span>
-          </p>
-          <Link href="/solutions/lawyers" className="hidden md:inline-flex items-center gap-1.5 text-[#d4d4d8] hover:text-white transition-colors whitespace-nowrap">
-            See the legal workspace <ArrowRight size={13} />
-          </Link>
-        </div>
-      </div>
-
-      <div className="container-shell h-[72px] flex items-center justify-between gap-4 relative">
+    <header className="sticky top-0 z-50 bg-bg/90 backdrop-blur-md border-b border-line" onMouseLeave={() => setOpenMenu(null)}>
+      <div className="container-shell h-[64px] flex items-center justify-between gap-4 relative">
         <Link href="/" className="shrink-0 flex items-center gap-2.5 z-10 group" aria-label="Agrasandhani home" onClick={closeAll}>
           <span className="w-7 h-7 rounded-[7px] border border-line-strong bg-bg-elev flex items-center justify-center text-fg transition-colors group-hover:border-accent/60">
             <svg
@@ -106,7 +139,7 @@ export function SiteHeader() {
               />
             </svg>
           </span>
-          <span className="display text-[20px] sm:text-[23px] md:text-[25px] font-bold leading-none tracking-[-0.03em] text-[#f5f5f7]">
+          <span className="display text-[20px] sm:text-[23px] md:text-[25px] font-bold leading-none tracking-[-0.03em] text-fg">
             Agrasandhani
           </span>
         </Link>
@@ -115,58 +148,53 @@ export function SiteHeader() {
           {(["product", "solutions"] as const).map((key) => (
             <div key={key} className="relative">
               <button
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-medium transition-colors duration-150 ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[14px] font-medium transition-colors duration-150 ${
                   openMenu === key
-                    ? "text-white bg-white/[0.08]"
-                    : "text-[#a1a1aa] hover:text-white hover:bg-white/[0.04]"
+                    ? "text-fg bg-bg-soft"
+                    : "text-muted hover:text-fg hover:bg-bg-elev"
                 }`}
                 aria-expanded={openMenu === key}
                 aria-haspopup="true"
                 onClick={() => toggle(key)}
                 onMouseEnter={() => setOpenMenu(key)}
               >
-                {key === "product" ? "Product" : "Solutions"}
+                {key === "product" ? "Workspace" : "Solutions"}
                 <ChevronDown size={14} strokeWidth={1.75} className={`mt-0.5 transition-transform duration-200 ${openMenu === key ? "rotate-180" : ""}`} />
               </button>
             </div>
           ))}
           <Link
+            href="/notebooks"
+            className="px-3.5 py-2 rounded-full text-[14px] font-medium text-muted hover:text-fg hover:bg-bg-elev transition-colors duration-150"
+          >
+            Notepad
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenu(null);
+              setToolsOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[14px] font-medium text-accent hover:bg-accent/10 transition-colors duration-150"
+          >
+            <LayoutGrid size={14} />
+            Tools
+          </button>
+          <Link
             href="/pricing"
-            className="px-4 py-2 rounded-full text-[14px] font-medium text-[#a1a1aa] hover:text-white hover:bg-white/[0.04] transition-colors duration-150"
+            className="px-3.5 py-2 rounded-full text-[14px] font-medium text-muted hover:text-fg hover:bg-bg-elev transition-colors duration-150"
           >
             Pricing
           </Link>
-          <div className="relative">
-            <button
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-medium transition-colors duration-150 ${
-                openMenu === "resources"
-                  ? "text-white bg-white/[0.08]"
-                  : "text-[#a1a1aa] hover:text-white hover:bg-white/[0.04]"
-              }`}
-              aria-expanded={openMenu === "resources"}
-              aria-haspopup="true"
-              onClick={() => toggle("resources")}
-              onMouseEnter={() => setOpenMenu("resources")}
-            >
-              Resources
-              <ChevronDown size={14} strokeWidth={1.75} className={`mt-0.5 transition-transform duration-200 ${openMenu === "resources" ? "rotate-180" : ""}`} />
-            </button>
-          </div>
         </nav>
 
         <div className="flex items-center gap-2.5 md:gap-3.5 ml-auto lg:ml-0 z-10">
           <ThemeToggle />
           <Link
-            href="/signup?mode=signin"
-            className="hidden md:inline-flex text-[14px] font-medium text-[#d4d4d8] hover:text-white transition-colors px-3 py-2 rounded-full hover:bg-white/[0.04]"
-          >
-            Sign in
-          </Link>
-          <Link
             href="/signup"
-            className="hidden sm:inline-flex btn-primary !py-2.5 !px-5 !text-[14px]"
+            className="hidden sm:inline-flex btn-primary !py-2 !px-4 !text-[13px]"
           >
-            Get started <ArrowRight size={14} />
+            Early access <ArrowRight size={14} />
           </Link>
           <button
             className="lg:hidden inline-flex items-center justify-center w-10 h-10 -mr-1 text-[#f5f5f7] border border-white/10 hover:border-white/25 hover:bg-white/[0.05] rounded-full transition-colors"
@@ -258,20 +286,31 @@ export function SiteHeader() {
               <Link href="/pricing" className="py-4 text-[16px] font-medium text-[#f5f5f7] border-b border-white/10" onClick={closeAll}>
                 Pricing
               </Link>
+              <button
+                type="button"
+                className="py-4 text-[16px] font-medium text-accent border-b border-white/10 flex items-center justify-between"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setToolsOpen(true);
+                }}
+              >
+                <span className="inline-flex items-center gap-2"><LayoutGrid size={16} /> Explore all tools</span>
+                <ArrowRight size={15} />
+              </button>
               <div className="pt-6 flex flex-col gap-3">
                 <Link
                   href="/signup"
                   className="btn-primary justify-center !py-3 !px-5 !text-[15px]"
                   onClick={closeAll}
                 >
-                  Get started <ArrowRight size={15} />
+                  Join early access <ArrowRight size={15} />
                 </Link>
                 <Link
-                  href="/signup?mode=signin"
+                  href="/notebooks"
                   className="inline-flex items-center justify-center px-5 py-3 text-[15px] font-medium text-[#f5f5f7] border border-white/15 rounded-full hover:bg-white/[0.06] transition-colors"
                   onClick={closeAll}
                 >
-                  Sign in
+                  Open Notepad
                 </Link>
               </div>
             </nav>
@@ -279,6 +318,83 @@ export function SiteHeader() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Tools Popup Modal (portaled to document.body to escape header backdrop-blur containing block) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {toolsOpen && (
+              <motion.div
+                key="tools-modal-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setToolsOpen(false)}
+                className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm flex items-start justify-center p-4 sm:p-6 pt-12 sm:pt-16 overflow-y-auto"
+              >
+                <motion.div
+                  key="tools-modal-card"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Workspace tools overview"
+                  initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-4xl rounded-[16px] border border-line-strong bg-bg-elev shadow-[0_24px_80px_rgba(0,0,0,0.55)] overflow-hidden my-auto"
+                >
+                  <div className="px-6 py-4 border-b border-line bg-bg flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">How tools work</p>
+                      <h2 className="display text-xl font-semibold text-fg mt-0.5">Two workspaces, connected tools</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setToolsOpen(false)}
+                      aria-label="Close tools popup"
+                      className="w-9 h-9 rounded-full border border-line bg-bg-elev flex items-center justify-center text-muted hover:text-fg hover:border-line-strong transition-colors"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <div className="p-6 grid md:grid-cols-2 gap-6">
+                    {([toolsPopupWorkspaces.universal, toolsPopupWorkspaces.legal] as const).map((ws) => (
+                      <div key={ws.eyebrow} className="rounded-[12px] border border-line bg-bg p-5">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent mb-1">{ws.eyebrow}</p>
+                        <p className="text-sm font-medium text-fg mb-4">{ws.title}</p>
+                        <div className="space-y-2.5">
+                          {ws.items.map((tool) => (
+                            <Link
+                              key={tool.href}
+                              href={tool.href}
+                              onClick={closeAll}
+                              className="flex items-start gap-3 p-3 rounded-[10px] border border-transparent hover:border-line hover:bg-bg-elev transition-all group"
+                            >
+                              <div className="w-8 h-8 rounded-[8px] border border-line bg-bg-soft flex items-center justify-center text-accent shrink-0 mt-0.5">
+                                <tool.icon size={15} />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-medium text-fg group-hover:text-accent transition-colors flex items-center justify-between gap-2">
+                                  <span>{tool.label}</span>
+                                  <ArrowRight size={13} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </p>
+                                <p className="text-xs leading-5 text-muted mt-0.5">{tool.how}</p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </header>
   );
 }

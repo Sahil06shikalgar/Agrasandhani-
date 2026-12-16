@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], [role="tab"], input, select, textarea, summary, label[for], [contenteditable="true"]';
 
-interface Ripple {
+interface ClickBurst {
   id: number;
   x: number;
   y: number;
@@ -16,16 +16,16 @@ export function CursorGlow() {
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [bursts, setBursts] = useState<ClickBurst[]>([]);
   const visibleRef = useRef(false);
   const hoveringRef = useRef(false);
-  const rippleIdRef = useRef(0);
+  const burstIdRef = useRef(0);
 
-  const mouseX = useMotionValue(-100);
-  const mouseY = useMotionValue(-100);
+  const mouseX = useMotionValue(-120);
+  const mouseY = useMotionValue(-120);
 
-  const smoothX = useSpring(mouseX, { stiffness: 650, damping: 38, mass: 0.2 });
-  const smoothY = useSpring(mouseY, { stiffness: 650, damping: 38, mass: 0.2 });
+  const smoothX = useSpring(mouseX, { stiffness: 700, damping: 40, mass: 0.18 });
+  const smoothY = useSpring(mouseY, { stiffness: 700, damping: 40, mass: 0.18 });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -50,11 +50,11 @@ export function CursorGlow() {
 
     const handleDown = (e: PointerEvent) => {
       setPressed(true);
-      const id = ++rippleIdRef.current;
-      setRipples((prev) => [...prev.slice(-3), { id, x: e.clientX, y: e.clientY }]);
+      const id = ++burstIdRef.current;
+      setBursts((prev) => [...prev.slice(-3), { id, x: e.clientX, y: e.clientY }]);
       window.setTimeout(() => {
-        setRipples((prev) => prev.filter((r) => r.id !== id));
-      }, 480);
+        setBursts((prev) => prev.filter((b) => b.id !== id));
+      }, 420);
     };
 
     const handleUp = () => setPressed(false);
@@ -84,38 +84,55 @@ export function CursorGlow() {
 
   return (
     <>
-      {/* Morphing editorial cursor reticle */}
+      {/* Subtle warm radial sheen */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[70] -translate-x-1/2 -translate-y-1/2 border"
+        className="pointer-events-none fixed top-0 left-0 z-30 -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
           x: smoothX,
           y: smoothY,
-          width: 20,
-          height: 20,
+          width: 150,
+          height: 150,
+          background:
+            "radial-gradient(circle, rgba(197, 164, 116, 0.11) 0%, rgba(197, 164, 116, 0.02) 50%, transparent 75%)",
         }}
-        animate={{
-          scale: pressed ? 0.78 : hovering ? 1.65 : 1,
-          rotate: hovering ? 45 : 0,
-          borderRadius: hovering ? "6px" : "999px",
-          borderColor: "var(--accent)",
-          backgroundColor: hovering ? "rgba(197, 164, 116, 0.14)" : "rgba(197, 164, 116, 0.04)",
-        }}
-        transition={{ type: "spring", stiffness: 420, damping: 28 }}
       />
 
-      {/* Click ripple rings */}
+      {/* Precision 4-corner bracket reticle */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-[70] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+        style={{ x: smoothX, y: smoothY }}
+        animate={{
+          width: pressed ? 18 : hovering ? 34 : 22,
+          height: pressed ? 18 : hovering ? 34 : 22,
+          opacity: hovering ? 0.95 : 0.72,
+        }}
+        transition={{ type: "spring", stiffness: 520, damping: 32 }}
+      >
+        <span className="absolute top-0 left-0 w-2 h-2 border-t-[1.5px] border-l-[1.5px] border-accent rounded-tl-[2px]" />
+        <span className="absolute top-0 right-0 w-2 h-2 border-t-[1.5px] border-r-[1.5px] border-accent rounded-tr-[2px]" />
+        <span className="absolute bottom-0 left-0 w-2 h-2 border-b-[1.5px] border-l-[1.5px] border-accent rounded-bl-[2px]" />
+        <span className="absolute bottom-0 right-0 w-2 h-2 border-b-[1.5px] border-r-[1.5px] border-accent rounded-br-[2px]" />
+        <motion.span
+          className="w-1 h-1 rounded-full bg-accent"
+          animate={{ scale: hovering ? 0 : pressed ? 1.5 : 1, opacity: hovering ? 0 : 0.9 }}
+          transition={{ duration: 0.14 }}
+        />
+      </motion.div>
+
+      {/* Click pulse */}
       <AnimatePresence>
-        {ripples.map((r) => (
+        {bursts.map((b) => (
           <motion.div
-            key={r.id}
+            key={b.id}
             aria-hidden="true"
-            className="pointer-events-none fixed top-0 left-0 z-[69] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent"
-            style={{ left: r.x, top: r.y, width: 22, height: 22 }}
-            initial={{ scale: 0.6, opacity: 0.65 }}
-            animate={{ scale: 2.1, opacity: 0 }}
+            className="pointer-events-none fixed top-0 left-0 z-[69] -translate-x-1/2 -translate-y-1/2 rounded-[6px] border border-accent/70"
+            style={{ left: b.x, top: b.y, width: 18, height: 18 }}
+            initial={{ scale: 0.8, opacity: 0.75 }}
+            animate={{ scale: 2, opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           />
         ))}
       </AnimatePresence>

@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
-export const metadata: Metadata = { title: 'Notebooks' };
-export default function Page() {
-  return (<PlaceholderPage eyebrow='Product' title='Notebooks' description='A paper-like notebook for notes that stay connected to your reading and work.' status='Planned' sections={[{ title: 'Writing that feels natural', body: 'A calm writing surface with paper tones and readable typography, designed for long-form thinking.' },
-      { title: 'Notes with context', body: 'Keep notes beside the source document so ideas never lose where they came from.' },
-      { title: 'Organised by work', body: 'Use notebooks for matters, subjects, projects or personal knowledge.' },
-      { title: 'Connected over time', body: 'Link notes to documents, issues and other notes as your knowledge grows.' }]} />);
+import { OpenNotepad } from "@/components/site/OpenNotepad";
+
+export const metadata: Metadata = {
+  title: "Notebooks — Open Notepad",
+  description:
+    "Write, organise and export notes to Word (.doc) or PDF immediately — no sign-in or sign-up required.",
+};
+
+export default function NotebooksPage() {
+  return (
+    <section className="pt-10 md:pt-14 pb-20">
+      <div className="container-shell">
+        <div className="max-w-3xl mb-8">
+          <p className="eyebrow mb-3">Open Workspace · No Sign-in Required</p>
+          <h1 className="display text-3xl sm:text-5xl tracking-[-0.03em] text-fg mb-3">
+            Your Notepad, ready immediately.
+          </h1>
+          <p className="text-base text-muted leading-7">
+            Start writing without creating an account. Your notes stay saved locally in your browser and can be exported as a Document (.doc) or PDF anytime.
+          </p>
+        </div>
+        <OpenNotepad />
+      </div>
+    </section>
+  );
 }

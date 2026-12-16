@@ -6,7 +6,6 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
-import { CursorGlow } from "@/components/ui/CursorGlow";
 
 const sans = Inter({
   variable: "--font-sans",
@@ -41,7 +40,6 @@ export default function RootLayout({
         </Script>
         <ThemeProvider>
           <SmoothScroll />
-          <CursorGlow />
           <div className="relative z-10 min-h-screen flex flex-col">
             <SiteHeader />
             <main className="flex-1">{children}</main>
