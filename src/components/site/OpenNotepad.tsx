@@ -295,7 +295,8 @@ export function OpenNotepad() {
               value={activeNote.title}
               onChange={(e) => updateActive({ title: e.target.value })}
               placeholder="Note title..."
-              className={`display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] bg-transparent outline-none mb-4 pb-3 border-b ${
+              style={{ outline: "none", boxShadow: "none" }}
+              className={`notepad-input display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] bg-transparent mb-4 pb-3 border-b ${
                 tone === "warm"
                   ? "text-[#191919] border-[#d8cfbe] placeholder:text-[#8c8272]"
                   : "text-fg border-line placeholder:text-muted"
@@ -305,7 +306,8 @@ export function OpenNotepad() {
               value={activeNote.content}
               onChange={(e) => updateActive({ content: e.target.value })}
               placeholder="Write your notes here... Saved automatically in your browser."
-              className={`flex-1 min-h-[340px] w-full resize-none bg-transparent outline-none serif leading-[1.9] ${
+              style={{ outline: "none", boxShadow: "none" }}
+              className={`notepad-input flex-1 min-h-[340px] w-full resize-none bg-transparent border-0 serif leading-[1.9] ${
                 tone === "warm"
                   ? "text-[#2b2620] placeholder:text-[#8c8272]"
                   : "text-fg placeholder:text-muted"
